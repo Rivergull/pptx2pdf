@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PPTX to PDF" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>PPTX to PDF Converter</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a3a5c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+      line-height: 1.5;
+    }
+
+    body {
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(28px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    .banner.show {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    /* Drop Zone */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      background: rgba(99, 102, 241, 0.04);
+      position: relative;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.12);
+    }
+
+    .drop-zone:active {
+      transform: scale(0.99);
+    }
+
+    .drop-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drop-title {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    .drop-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 0 0 16px;
+    }
+
+    #fileInput {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s, transform 0.1s;
+      text-decoration: none;
+      color: #fff;
+      background: var(--accent);
+      touch-action: manipulation;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #243456;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #059669;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Workspace */
+    .workspace {
+      display: none;
+    }
+
+    .workspace.show {
+      display: block;
+    }
+
+    .file-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .file-details {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-name {
+      font-weight: 600;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Preview */
+    .preview-stage {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: pan-y;
+      position: relative;
+      min-height: 220px;
+    }
+
+    #previewCanvas {
+      max-width: 100%;
+      max-height: 58vh;
+      width: auto;
+      height: auto;
+      display: block;
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .preview-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .slide-indicator {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      flex: 1;
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .field select,
+    .field input[type="text"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+      outline: none;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .field-hint.error {
+      color: #fca5a5;
+    }
+
+    /* Progress */
+    .progress-wrap {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .progress-wrap.show {
+      display: block;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-row .btn {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    /* Result Card */
+    .result-card {
+      display: none;
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .result-card.show {
+      display: block;
+    }
+
+    .result-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      margin: 0 0 4px;
+    }
+
+    .result-meta {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin: 0 0 14px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 20px;
+    }
+
+    /* Offscreen Export Stage (kept visible to layout for Chart.js & Safari canvas painting) */
+    #exportStage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>PPTX to PDF Converter</h1>
+      <p class="subtitle">Fast, private conversion directly in your browser. Zero uploads.</p>
+      <div class="badge-row">
+        <span class="badge">100% Client-Side</span>
+        <span class="badge">iOS &amp; iPadOS Ready</span>
+        <span class="badge">Charts &amp; Tables</span>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="banner" role="alert"></div>
+
+    <!-- File Picker Card -->
+    <div id="pickerCard" class="card">
+      <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Select PowerPoint PPTX file">
+        <div class="drop-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M12 18v-6"/>
+            <path d="m9 15 3-3 3 3"/>
+          </svg>
+        </div>
+        <p class="drop-title">Tap to choose a .pptx file</p>
+        <p class="drop-sub">or drag &amp; drop your PowerPoint presentation here</p>
+        <span class="btn">Choose Presentation</span>
+        <input
+          id="fileInput"
+          type="file"
+          accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        />
+      </div>
+    </div>
+
+    <!-- Active Workspace -->
+    <div id="workspace" class="workspace">
+      <div class="card">
+        <div class="file-bar">
+          <div class="file-details">
+            <div id="fileName" class="file-name">presentation.pptx</div>
+            <div id="fileMeta" class="file-meta">Loading slides…</div>
+          </div>
+          <button id="changeFileBtn" class="btn btn-secondary" type="button">Change File</button>
+        </div>
+      </div>
+
+      <!-- Slide Preview -->
+      <div class="card">
+        <div id="previewStage" class="preview-stage">
+          <canvas id="previewCanvas"></canvas>
+        </div>
+        <div class="preview-controls">
+          <button id="prevSlideBtn" class="btn btn-secondary" type="button" aria-label="Previous slide">&larr; Prev</button>
+          <div id="slideIndicator" class="slide-indicator">Slide 1 of 1</div>
+          <button id="nextSlideBtn" class="btn btn-secondary" type="button" aria-label="Next slide">Next &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Conversion Options -->
+      <div class="card">
+        <div class="settings-grid">
+          <div class="field">
+            <label for="layoutSelect">PDF Page Layout</label>
+            <select id="layoutSelect">
+              <option value="exact" selected>Exact Slide Size (Recommended)</option>
+              <option value="a4-landscape">A4 Landscape (Fit)</option>
+              <option value="a4-portrait">A4 Portrait (Fit)</option>
+              <option value="handout-2">Handout (2 Slides / A4 Page)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="resolutionSelect">Render Quality</label>
+            <select id="resolutionSelect">
+              <option value="1280">Standard (1280px — Fastest)</option>
+              <option value="1920" selected>Full HD (1920px — Crisp)</option>
+              <option value="2560">Ultra (2560px — Sharpest)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="formatSelect">Compression</label>
+            <select id="formatSelect">
+              <option value="jpeg-0.92" selected>JPEG High (92% — Best Balance)</option>
+              <option value="jpeg-0.80">JPEG Compact (80% — Smallest)</option>
+              <option value="png-1.0">PNG Lossless (Largest File)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="rangeInput">Slides to Export</label>
+            <input id="rangeInput" type="text" placeholder="All (or e.g. 1-5, 8, 10)" autocomplete="off" spellcheck="false" />
+            <div id="rangeHint" class="field-hint">Leave blank for all slides</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="convertBtn" class="btn" type="button">Convert to PDF</button>
+          <button id="cancelBtn" class="btn btn-danger" type="button" style="display:none;">Cancel</button>
+        </div>
+
+        <div id="progressWrap" class="progress-wrap">
+          <div class="progress-header">
+            <span id="progressText">Preparing…</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Result -->
+      <div id="resultCard" class="card result-card">
+        <p class="result-title">PDF Ready</p>
+        <p id="resultMeta" class="result-meta"></p>
+        <div class="action-row">
+          <button id="downloadBtn" class="btn btn-success" type="button">Download PDF</button>
+          <button id="shareBtn" class="btn" type="button" style="display:none;">Share / Save to Files</button>
+          <button id="openTabBtn" class="btn btn-secondary" type="button">Open Preview</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Files never leave your device. On iOS, tap Share &rarr; Add to Home Screen to use like an app.
+    </footer>
+  </div>
+
+  <div id="exportStage" aria-hidden="true">
+    <canvas id="exportCanvas"></canvas>
+    <canvas id="compositeCanvas"></canvas>
+  </div>
+
+  <!-- Pinned CDN Dependencies (UMD Builds) -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxviewjs@1.1.9/dist/PptxViewJS.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Disable Chart.js animations so exported slides capture complete charts immediately
+      if (window.Chart && window.Chart.defaults) {
+        window.Chart.defaults.animation = false;
+      }
+
+      // Detect iOS / iPadOS (including desktop-mode Safari on iPad)
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      // DOM Elements
+      const errorBanner = document.getElementById('errorBanner');
+      const pickerCard = document.getElementById('pickerCard');
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      const workspace = document.getElementById('workspace');
+      const fileNameEl = document.getElementById('fileName');
+      const fileMetaEl = document.getElementById('fileMeta');
+      const changeFileBtn = document.getElementById('changeFileBtn');
+      const previewStage = document.getElementById('previewStage');
+      const previewCanvas = document.getElementById('previewCanvas');
+      const prevSlideBtn = document.getElementById('prevSlideBtn');
+      const nextSlideBtn = document.getElementById('nextSlideBtn');
+      const slideIndicator = document.getElementById('slideIndicator');
+      const layoutSelect = document.getElementById('layoutSelect');
+      const resolutionSelect = document.getElementById('resolutionSelect');
+      const formatSelect = document.getElementById('formatSelect');
+      const rangeInput = document.getElementById('rangeInput');
+      const rangeHint = document.getElementById('rangeHint');
+      const convertBtn = document.getElementById('convertBtn');
+      const cancelBtn = document.getElementById('cancelBtn');
+      const progressWrap = document.getElementById('progressWrap');
+      const progressText = document.getElementById('progressText');
+      const progressPercent = document.getElementById('progressPercent');
+      const progressBar = document.getElementById('progressBar');
+      const resultCard = document.getElementById('resultCard');
+      const resultMeta = document.getElementById('resultMeta');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const shareBtn = document.getElementById('shareBtn');
+      const openTabBtn = document.getElementById('openTabBtn');
+      const exportCanvas = document.getElementById('exportCanvas');
+      const compositeCanvas = document.getElementById('compositeCanvas');
+
+      // On iOS Safari, strict `accept` values can grey out .pptx files in third-party Files providers.
+      // Removing `accept` on iOS and validating the extension/ZIP structure in JS prevents that bug.
+      if (isIOS) {
+        fileInput.removeAttribute('accept');
+      }
+
+      // Application State
+      let currentFile = null;
+      let previewViewer = null;
+      let totalSlides = 0;
+      let currentSlide = 0;
+      let slideSizePt = { width: 960, height: 540 }; // Default 16:9 in PDF points
+      let isConverting = false;
+      let cancelRequested = false;
+      let lastPdfBlob = null;
+      let lastPdfUrl = null;
+      let lastPdfName = 'presentation.pdf';
+
+      // Verify CDN libraries loaded
+      function checkDependencies() {
+        const missing = [];
+        if (!window.JSZip) missing.push('JSZip');
+        if (!window.PptxViewJS || !window.PptxViewJS.PPTXViewer) missing.push('PptxViewJS');
+        if (!window.jspdf || !window.jspdf.jsPDF) missing.push('jsPDF');
+        if (missing.length > 0) {
+          showError(`Failed to load required libraries (${missing.join(', ')}). Check your internet connection and reload.`);
+          return false;
+        }
+        return true;
+      }
+
+      function showError(msg) {
+        errorBanner.textContent = msg;
+        errorBanner.classList.add('show');
+      }
+
+      function clearError() {
+        errorBanner.textContent = '';
+        errorBanner.classList.remove('show');
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function waitFrames(count = 2) {
+        return new Promise((resolve) => {
+          let remaining = count;
+          function step() {
+            remaining -= 1;
+            if (remaining <= 0) {
+              setTimeout(resolve, 15);
+            } else {
+              requestAnimationFrame(step);
+            }
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      function revokeLastPdf() {
+        if (lastPdfUrl) {
+          URL.revokeObjectURL(lastPdfUrl);
+          lastPdfUrl = null;
+        }
+        lastPdfBlob = null;
+        resultCard.classList.remove('show');
+      }
+
+      // Extract exact slide dimensions from ppt/presentation.xml (EMUs -> PDF points)
+      async function inspectPptxFile(file) {
+        const buffer = await file.arrayBuffer();
+        const bytes = new Uint8Array(buffer.slice(0, 8));
+
+        // Detect legacy binary .ppt (OLE2 Compound File)
+        if (bytes.length >= 4 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0) {
+          throw new Error('Legacy .ppt files are not supported. Please save the presentation as .pptx first.');
+        }
+
+        // Verify ZIP magic bytes (PK..)
+        if (bytes.length < 2 || bytes[0] !== 0x50 || bytes[1] !== 0x4B) {
+          throw new Error('This file does not appear to be a valid .pptx presentation.');
+        }
+
+        const zip = await window.JSZip.loadAsync(buffer);
+        const presEntry = zip.file('ppt/presentation.xml');
+        if (!presEntry) {
+          throw new Error('Invalid .pptx file: missing ppt/presentation.xml.');
+        }
+
+        const xmlText = await presEntry.async('text');
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlText, 'application/xml');
+        const sldSz =
+          xmlDoc.getElementsByTagNameNS('*', 'sldSz')[0] ||
+          xmlDoc.getElementsByTagName('p:sldSz')[0] ||
+          xmlDoc.getElementsByTagName('sldSz')[0];
+
+        // 1 inch = 914400 EMUs = 72 PDF points => 1 pt = 12700 EMUs
+        let widthPt = 960;
+        let heightPt = 540;
+
+        if (sldSz) {
+          const cx = Number(sldSz.getAttribute('cx'));
+          const cy = Number(sldSz.getAttribute('cy'));
+          if (cx > 0 && cy > 0) {
+            widthPt = cx / 12700;
+            heightPt = cy / 12700;
+          }
+        }
+
+        return { width: widthPt, height: heightPt };
+      }
+
+      function computeCanvasDimensions(maxLongEdge) {
+        const ratio = slideSizePt.width / slideSizePt.height;
+        let width;
+        let height;
+
+        if (ratio >= 1) {
+          width = maxLongEdge;
+          height = Math.round(maxLongEdge / ratio);
+        } else {
+          height = maxLongEdge;
+          width = Math.round(maxLongEdge * ratio);
+        }
+
+        // Safety clamp for iOS Safari total canvas pixel cap (~16.7M px)
+        const maxPixels = isIOS ? 10_000_000 : 16_000_000;
+        if (width * height > maxPixels) {
+          const scale = Math.sqrt(maxPixels / (width * height));
+          width = Math.floor(width * scale);
+          height = Math.floor(height * scale);
+        }
+
+        return { width: Math.max(1, width), height: Math.max(1, height) };
+      }
+
+      function parseSlideRange(input, maxSlides) {
+        const trimmed = input.trim();
+        if (!trimmed || trimmed.toLowerCase() === 'all') {
+          return {
+            valid: true,
+            indices: Array.from({ length: maxSlides }, (_, i) => i)
+          };
+        }
+
+        const seen = new Set();
+        const indices = [];
+        const parts = trimmed.split(',');
+
+        for (const rawPart of parts) {
+          const part = rawPart.trim();
+          if (!part) continue;
+
+          if (/^\d+$/.test(part)) {
+            const num = parseInt(part, 10);
+            if (num < 1 || num > maxSlides) {
+              return { valid: false, error: `Slide ${num} is out of range (1–${maxSlides}).` };
+            }
+            if (!seen.has(num - 1)) {
+              seen.add(num - 1);
+              indices.push(num - 1);
+            }
+          } else if (/^\d+\s*-\s*\d+$/.test(part)) {
+            const [startStr, endStr] = part.split('-');
+            let start = parseInt(startStr.trim(), 10);
+            let end = parseInt(endStr.trim(), 10);
+            if (start < 1 || end < 1 || start > maxSlides || end > maxSlides) {
+              return { valid: false, error: `Range "${part}" is out of range (1–${maxSlides}).` };
+            }
+            const step = start <= end ? 1 : -1;
+            for (let n = start; step > 0 ? n <= end : n >= end; n += step) {
+              if (!seen.has(n - 1)) {
+                seen.add(n - 1);
+                indices.push(n - 1);
+              }
+            }
+          } else {
+            return { valid: false, error: `Invalid slide range: "${part}". Use format like 1-5, 8.` };
+          }
+        }
+
+        if (indices.length === 0) {
+          return { valid: false, error: 'Enter at least one slide number.' };
+        }
+        return { valid: true, indices };
+      }
+
+      function updateRangeValidation() {
+        if (!totalSlides) return true;
+        const parsed = parseSlideRange(rangeInput.value, totalSlides);
+        if (!parsed.valid) {
+          rangeHint.textContent = parsed.error;
+          rangeHint.classList.add('error');
+          convertBtn.disabled = true;
+          return false;
+        }
+        rangeHint.classList.remove('error');
+        rangeHint.textContent = rangeInput.value.trim()
+          ? `Exporting ${parsed.indices.length} of ${totalSlides} slide${totalSlides === 1 ? '' : 's'}`
+          : `All ${totalSlides} slide${totalSlides === 1 ? '' : 's'} selected`;
+        convertBtn.disabled = isConverting;
+        return true;
+      }
+
+      function updateNavButtons() {
+        slideIndicator.textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+        prevSlideBtn.disabled = currentSlide <= 0 || isConverting;
+        nextSlideBtn.disabled = currentSlide >= totalSlides - 1 || isConverting;
+      }
+
+      async function renderPreviewSlide(index) {
+        if (!previewViewer || index < 0 || index >= totalSlides) return;
+        currentSlide = index;
+        updateNavButtons();
+
+        const ctx = previewCanvas.getContext('2d');
+        if (ctx) {
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
+          ctx.restore();
+        }
+
+        try {
+          await previewViewer.goToSlide(index);
+          if (index === 0 && typeof previewViewer.render === 'function') {
+            await previewViewer.render();
+          }
+        } catch (err) {
+          console.error('Preview render error:', err);
+        }
+      }
+
+      async function handleFileSelected(file) {
+        clearError();
+        if (!checkDependencies() || !file) return;
+
+        if (!file.name.toLowerCase().endsWith('.pptx')) {
+          if (file.name.toLowerCase().endsWith('.ppt')) {
+            showError('Legacy .ppt format is not supported. Please convert or save the file as .pptx first.');
+            return;
+          }
+          // Still inspect magic bytes in case iOS stripped the extension
+        }
+
+        revokeLastPdf();
+
+        try {
+          slideSizePt = await inspectPptxFile(file);
+        } catch (err) {
+          showError(err.message || 'Unable to read this presentation.');
+          return;
+        }
+
+        if (previewViewer && typeof previewViewer.destroy === 'function') {
+          try { previewViewer.destroy(); } catch (_) {}
+          previewViewer = null;
+        }
+
+        currentFile = file;
+        const baseName = file.name.replace(/\.pptx$/i, '') || 'presentation';
+        lastPdfName = `${baseName}.pdf`;
+
+        fileNameEl.textContent = file.name;
+        fileMetaEl.textContent = `${formatBytes(file.size)} · Loading slides…`;
+
+        pickerCard.style.display = 'none';
+        workspace.classList.add('show');
+        convertBtn.disabled = true;
+
+        // Set crisp preview canvas matching presentation aspect ratio
+        const previewDims = computeCanvasDimensions(isIOS ? 1024 : 1280);
+        previewCanvas.width = previewDims.width;
+        previewCanvas.height = previewDims.height;
+
+        try {
+          previewViewer = new window.PptxViewJS.PPTXViewer({
+            canvas: previewCanvas
+          });
+          await previewViewer.loadFile(file);
+          totalSlides = Number(previewViewer.getSlideCount()) || 0;
+
+          if (totalSlides === 0) {
+            throw new Error('No slides were found in this presentation.');
+          }
+
+          const aspectLabel = Math.abs((slideSizePt.width / slideSizePt.height) - (16 / 9)) < 0.05
+            ? '16:9'
+            : Math.abs((slideSizePt.width / slideSizePt.height) - (4 / 3)) < 0.05
+              ? '4:3'
+              : `${Math.round(slideSizePt.width)}×${Math.round(slideSizePt.height)}pt`;
+
+          fileMetaEl.textContent = `${formatBytes(file.size)} · ${totalSlides} slide${totalSlides === 1 ? '' : 's'} · ${aspectLabel}`;
+          rangeInput.value = '';
+          updateRangeValidation();
+          await renderPreviewSlide(0);
+        } catch (err) {
+          console.error(err);
+          showError(`Could not open presentation: ${err.message || 'Unknown error'}`);
+          resetToPicker();
+        }
+      }
+
+      function resetToPicker() {
+        if (isConverting) return;
+        revokeLastPdf();
+        if (previewViewer && typeof previewViewer.destroy === 'function') {
+          try { previewViewer.destroy(); } catch (_) {}
+        }
+        previewViewer = null;
+        currentFile = null;
+        totalSlides = 0;
+        currentSlide = 0;
+        previewCanvas.width = 1;
+        previewCanvas.height = 1;
+        workspace.classList.remove('show');
+        pickerCard.style.display = 'block';
+        fileInput.value = '';
+      }
+
+      function setProgress(percent, text) {
+        const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+        progressBar.style.width = `${clamped}%`;
+        progressPercent.textContent = `${clamped}%`;
+        progressText.textContent = text;
+      }
+
+      async function convertToPdf() {
+        clearError();
+        if (!currentFile || isConverting || !checkDependencies()) return;
+
+        const rangeCheck = parseSlideRange(rangeInput.value, totalSlides);
+        if (!rangeCheck.valid) {
+          updateRangeValidation();
+          return;
+        }
+
+        const selectedIndices = rangeCheck.indices;
+        const layout = layoutSelect.value;
+        const targetLongEdge = parseInt(resolutionSelect.value, 10) || 1920;
+        const [imgFmt, qualityStr] = formatSelect.value.split('-');
+        const mimeType = imgFmt === 'png' ? 'image/png' : 'image/jpeg';
+        const jsPdfFormat = imgFmt === 'png' ? 'PNG' : 'JPEG';
+        const quality = parseFloat(qualityStr) || 0.92;
+
+        revokeLastPdf();
+        isConverting = true;
+        cancelRequested = false;
+
+        convertBtn.disabled = true;
+        changeFileBtn.disabled = true;
+        prevSlideBtn.disabled = true;
+        nextSlideBtn.disabled = true;
+        cancelBtn.style.display = 'inline-flex';
+        progressWrap.classList.add('show');
+        setProgress(2, 'Initializing renderer…');
+
+        const { jsPDF } = window.jspdf;
+        let exportViewer = null;
+
+        try {
+          const dims = computeCanvasDimensions(targetLongEdge);
+          exportCanvas.width = dims.width;
+          exportCanvas.height = dims.height;
+          exportCanvas.style.width = `${dims.width}px`;
+          exportCanvas.style.height = `${dims.height}px`;
+
+          exportViewer = new window.PptxViewJS.PPTXViewer({
+            canvas: exportCanvas
+          });
+          await exportViewer.loadFile(currentFile);
+
+          // Create jsPDF document based on selected page layout
+          const slideW = slideSizePt.width;
+          const slideH = slideSizePt.height;
+          let doc;
+
+          if (layout === 'exact') {
+            doc = new jsPDF({
+              orientation: slideW >= slideH ? 'landscape' : 'portrait',
+              unit: 'pt',
+              format: [slideW, slideH],
+              compress: true
+            });
+          } else if (layout === 'a4-landscape') {
+            doc = new jsPDF({
+              orientation: 'landscape',
+              unit: 'pt',
+              format: 'a4',
+              compress: true
+            });
+          } else {
+            // a4-portrait or handout-2
+            doc = new jsPDF({
+              orientation: 'portrait',
+              unit: 'pt',
+              format: 'a4',
+              compress: true
+            });
+          }
+
+          doc.setProperties({
+            title: lastPdfName.replace(/\.pdf$/i, ''),
+            creator: 'Client-Side PPTX to PDF Converter'
+          });
+
+          const exportCtx = exportCanvas.getContext('2d');
+          const compCtx = compositeCanvas.getContext('2d');
+
+          for (let i = 0; i < selectedIndices.length; i++) {
+            if (cancelRequested) {
+              throw new Error('CANCELLED');
+            }
+
+            const slideIdx = selectedIndices[i];
+            const pct = 5 + ((i / selectedIndices.length) * 88);
+            setProgress(pct, `Rendering slide ${slideIdx + 1} (${i + 1} of ${selectedIndices.length})…`);
+
+            // Reset export canvas to white before rendering
+            if (exportCtx) {
+              exportCtx.save();
+              exportCtx.setTransform(1, 0, 0, 1, 0, 0);
+              exportCtx.fillStyle = '#ffffff';
+              exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+              exportCtx.restore();
+            }
+
+            await exportViewer.goToSlide(slideIdx);
+            if (i === 0 && slideIdx === 0 && typeof exportViewer.render === 'function') {
+              await exportViewer.render();
+            }
+
+            // Allow images and Chart.js canvases to finish painting
+            await waitFrames(2);
+
+            // Composite onto opaque white canvas so transparent backgrounds never turn black in JPEG
+            const renderedW = exportCanvas.width;
+            const renderedH = exportCanvas.height;
+            if (compositeCanvas.width !== renderedW || compositeCanvas.height !== renderedH) {
+              compositeCanvas.width = renderedW;
+              compositeCanvas.height = renderedH;
+            }
+            compCtx.fillStyle = '#ffffff';
+            compCtx.fillRect(0, 0, renderedW, renderedH);
+            compCtx.drawImage(exportCanvas, 0, 0);
+
+            const imgData = compositeCanvas.toDataURL(mimeType, quality);
+
+            // Place rendered slide onto PDF page
+            if (layout === 'exact') {
+              if (i > 0) doc.addPage([slideW, slideH], slideW >= slideH ? 'landscape' : 'portrait');
+              doc.addImage(imgData, jsPdfFormat, 0, 0, slideW, slideH, undefined, 'FAST');
+            } else if (layout === 'a4-landscape' || layout === 'a4-portrait') {
+              if (i > 0) doc.addPage('a4', layout === 'a4-landscape' ? 'landscape' : 'portrait');
+              const pageW = doc.internal.pageSize.getWidth();
+              const pageH = doc.internal.pageSize.getHeight();
+              const margin = 24;
+              const scale = Math.min((pageW - margin * 2) / slideW, (pageH - margin * 2) / slideH);
+              const drawW = slideW * scale;
+              const drawH = slideH * scale;
+              const x = (pageW - drawW) / 2;
+              const y = (pageH - drawH) / 2;
+              doc.addImage(imgData, jsPdfFormat, x, y, drawW, drawH, undefined, 'FAST');
+            } else if (layout === 'handout-2') {
+              if (i > 0 && i % 2 === 0) doc.addPage('a4', 'portrait');
+              const pageW = doc.internal.pageSize.getWidth();
+              const pageH = doc.internal.pageSize.getHeight();
+              const margin = 28;
+              const gap = 24;
+              const slotW = pageW - margin * 2;
+              const slotH = (pageH - margin * 2 - gap) / 2;
+              const scale = Math.min(slotW / slideW, slotH / slideH);
+              const drawW = slideW * scale;
+              const drawH = slideH * scale;
+              const slotIndex = i % 2;
+              const x = (pageW - drawW) / 2;
+              const y = margin + slotIndex * (slotH + gap) + (slotH - drawH) / 2;
+
+              doc.addImage(imgData, jsPdfFormat, x, y, drawW, drawH, undefined, 'FAST');
+              doc.setDrawColor(210, 214, 220);
+              doc.setLineWidth(0.6);
+              doc.rect(x, y, drawW, drawH);
+            }
+          }
+
+          setProgress(96, 'Packaging PDF file…');
+          await waitFrames(1);
+
+          lastPdfBlob = doc.output('blob');
+          lastPdfUrl = URL.createObjectURL(lastPdfBlob);
+
+          setProgress(100, 'Conversion complete!');
+          showResultCard(selectedIndices.length, lastPdfBlob.size);
+
+          // Auto-download on desktop; on iOS show instant buttons so user-gesture Share/Download works cleanly
+          if (!isIOS) {
+            triggerDownload();
+          }
+        } catch (err) {
+          if (err && err.message === 'CANCELLED') {
+            setProgress(0, 'Conversion cancelled.');
+          } else {
+            console.error('Conversion failed:', err);
+            showError(`Conversion failed: ${err.message || 'Try lowering Render Quality for very large decks.'}`);
+          }
+        } finally {
+          // Immediately free GPU/canvas memory (critical for iOS Safari)
+          if (exportViewer && typeof exportViewer.destroy === 'function') {
+            try { exportViewer.destroy(); } catch (_) {}
+          }
+          exportCanvas.width = 1;
+          exportCanvas.height = 1;
+          compositeCanvas.width = 1;
+          compositeCanvas.height = 1;
+
+          isConverting = false;
+          cancelRequested = false;
+          cancelBtn.style.display = 'none';
+          changeFileBtn.disabled = false;
+          updateNavButtons();
+          updateRangeValidation();
+        }
+      }
+
+      function showResultCard(slideCount, sizeBytes) {
+        resultMeta.textContent = `${lastPdfName} · ${slideCount} slide${slideCount === 1 ? '' : 's'} · ${formatBytes(sizeBytes)}`;
+        resultCard.classList.add('show');
+
+        // Show native Share / Save to Files button when Web Share Level 2 supports PDF files (iOS Safari, macOS, Android)
+        let canSharePdf = false;
+        if (navigator.share && typeof navigator.canShare === 'function' && lastPdfBlob) {
+          try {
+            const testFile = new File([lastPdfBlob], lastPdfName, { type: 'application/pdf' });
+            canSharePdf = navigator.canShare({ files: [testFile] });
+          } catch (_) {
+            canSharePdf = false;
+          }
+        }
+        shareBtn.style.display = canSharePdf ? 'inline-flex' : 'none';
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function triggerDownload() {
+        if (!lastPdfUrl) return;
+        const a = document.createElement('a');
+        a.href = lastPdfUrl;
+        a.download = lastPdfName;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      async function triggerShare() {
+        if (!lastPdfBlob || !navigator.share) return;
+        try {
+          const pdfFile = new File([lastPdfBlob], lastPdfName, { type: 'application/pdf' });
+          await navigator.share({
+            files: [pdfFile],
+            title: lastPdfName
+          });
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            triggerDownload();
+          }
+        }
+      }
+
+      function openInNewTab() {
+        if (!lastPdfUrl) return;
+        window.open(lastPdfUrl, '_blank', 'noopener');
+      }
+
+      // Event Listeners
+      dropZone.addEventListener('click', () => fileInput.click());
+      dropZone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+      });
+
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('dragover');
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleFileSelected(file);
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleFileSelected(file);
+        fileInput.value = '';
+      });
+
+      changeFileBtn.addEventListener('click', resetToPicker);
+      prevSlideBtn.addEventListener('click', () => renderPreviewSlide(currentSlide - 1));
+      nextSlideBtn.addEventListener('click', () => renderPreviewSlide(currentSlide + 1));
+      rangeInput.addEventListener('input', updateRangeValidation);
+      convertBtn.addEventListener('click', convertToPdf);
+      cancelBtn.addEventListener('click', () => { cancelRequested = true; });
+      downloadBtn.addEventListener('click', triggerDownload);
+      shareBtn.addEventListener('click', triggerShare);
+      openTabBtn.addEventListener('click', openInNewTab);
+
+      // Keyboard navigation on desktop
+      document.addEventListener('keydown', (e) => {
+        if (!totalSlides || isConverting || document.activeElement === rangeInput) return;
+        if (e.key === 'ArrowLeft') renderPreviewSlide(currentSlide - 1);
+        if (e.key === 'ArrowRight') renderPreviewSlide(currentSlide + 1);
+      });
+
+      // Touch swipe navigation for iPhone / iPad
+      let touchStartX = 0;
+      let touchStartY = 0;
+      previewStage.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      previewStage.addEventListener('touchend', (e) => {
+        if (isConverting || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0) renderPreviewSlide(currentSlide + 1);
+          else renderPreviewSlide(currentSlide - 1);
+        }
+      }, { passive: true });
+
+      checkDependencies();
+    })();
+  </script>
+</body>
+</html>
